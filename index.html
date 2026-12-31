@@ -5,49 +5,99 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>元旦晚会 · 幸运点名</title>
 <style>
-  :root{--text:#1d1d1f;--sub:#86868b;--gold:#d9a300;--gold2:#f5b301;--line:rgba(0,0,0,.10);}
+  :root{--text:#1d1d1f;--sub:#86868b;--gold:#d9a300;--gold2:#f5b301;--line:rgba(0,0,0,.10);--radius:16px;}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{height:100%;}
-  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
-    color:var(--text);min-height:100%;padding:20px 14px;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;overflow-x:hidden;
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--text);min-height:100dvh;
+    padding:clamp(12px,3vh,28px) clamp(10px,3vw,24px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
     background:radial-gradient(120% 80% at 15% 0%,rgba(245,179,1,.10),transparent 42%),
       radial-gradient(120% 80% at 85% 100%,rgba(10,132,255,.07),transparent 45%),
-      linear-gradient(160deg,#ffffff 0%,#fafafa 55%,#f2f2f7 100%);background-attachment:fixed;}
+      linear-gradient(160deg,#ffffff 0%,#fafafa 55%,#f2f2f7 100%);background-attachment:fixed;
+  }
   .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;}
   .confetti i{position:absolute;top:-12px;width:8px;height:12px;opacity:.5;border-radius:1px;animation:fall linear infinite;}
   @keyframes fall{0%{transform:translateY(-10px) rotate(0)}100%{transform:translateY(105vh) rotate(360deg)}}
-  .window{position:relative;z-index:2;width:100%;max-width:480px;background:rgba(255,255,255,.82);
+
+  /* ===== 窗口自适应：随视口与容器缩放，不溢出、不裁切 ===== */
+  .window{
+    position:relative;z-index:2;
+    width:min(94vw,760px);
+    max-height:min(92dvh,860px);
+    container-type:inline-size;          /* 以窗口自身宽度为字号基准 */
+    display:flex;flex-direction:column;
+    background:rgba(255,255,255,.82);
     backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);
-    border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 44px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.9);overflow:hidden;}
-  .titlebar{height:42px;display:flex;align-items:center;gap:8px;padding:0 14px;
-    background:linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,0));border-bottom:1px solid var(--line);}
+    border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:0 20px 44px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.9);
+    overflow:hidden;
+  }
+  .titlebar{
+    flex:0 0 clamp(38px,5.2vh,46px);
+    display:flex;align-items:center;gap:8px;padding:0 clamp(10px,2vw,16px);
+    background:linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,0));border-bottom:1px solid var(--line);
+  }
   .lights{display:flex;gap:8px;}
-  .lights span{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12);}
+  .lights span{width:clamp(10px,1.4vh,12px);height:clamp(10px,1.4vh,12px);border-radius:50%;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12);}
   .l-red{background:#ff5f56;}.l-yellow{background:#ffbd2e;}.l-green{background:#27c93f;}
-  .title-text{flex:1;text-align:center;font-size:13px;color:var(--sub);font-weight:600;letter-spacing:.5px;margin-right:52px;}
-  .src{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--sub);white-space:nowrap;}
+  .title-text{flex:1;text-align:center;font-size:clamp(11px,1.6vh,14px);color:var(--sub);font-weight:600;letter-spacing:.5px;margin-right:52px;}
+  .src{display:flex;align-items:center;gap:5px;font-size:clamp(10px,1.4vh,12px);color:var(--sub);white-space:nowrap;}
   .src .dot{width:7px;height:7px;border-radius:50%;background:#27c93f;}
   .src .dot.off{background:#ff5f56;}
-  .body{padding:26px 22px 22px;display:flex;flex-direction:column;align-items:center;}
-  .badge{font-size:12px;color:var(--gold);letter-spacing:3px;font-weight:700;padding:5px 14px;
-    border:1px solid rgba(245,179,1,.35);border-radius:999px;margin-bottom:18px;background:rgba(245,179,1,.08);}
-  .stage{width:100%;min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:14px 0 6px;}
-  .name{font-size:clamp(38px,12vw,68px);font-weight:800;letter-spacing:4px;text-align:center;line-height:1.15;min-height:1.25em;
-    background:linear-gradient(90deg,#1d1d1f 30%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;}
+
+  .body{
+    flex:1 1 auto;min-height:0;overflow:auto;
+    padding:clamp(18px,3.6vh,34px) clamp(16px,3.6vw,38px) clamp(16px,3vh,28px);
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .badge{font-size:clamp(11px,1.4vh,14px);color:var(--gold);letter-spacing:3px;font-weight:700;
+    padding:clamp(4px,.7vh,7px) clamp(10px,1.8vw,16px);
+    border:1px solid rgba(245,179,1,.35);border-radius:999px;
+    margin-bottom:clamp(12px,2.4vh,22px);background:rgba(245,179,1,.08);}
+  .stage{flex:1 1 auto;width:100%;min-height:clamp(110px,24vh,240px);
+    display:flex;flex-direction:column;justify-content:center;align-items:center;padding:10px 0 4px;}
+  .name{
+    font-size:clamp(34px,min(9vw,8.5vh),96px);   /* 旧浏览器回退 */
+    font-size:calc(clamp(34px,13cqw,104px) * var(--name-scale,1)); /* 随窗口宽度 + 名字长度自适应 */
+    max-width:100%;overflow-wrap:anywhere;
+    font-weight:800;letter-spacing:clamp(2px,.5vw,5px);text-align:center;line-height:1.15;min-height:1.25em;
+    background:linear-gradient(90deg,#1d1d1f 30%,var(--gold2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
   .name.roll{animation:blur .12s infinite;}
   .name.hit{animation:pop .55s cubic-bezier(.2,1.3,.4,1);}
   @keyframes blur{0%{filter:blur(0)}50%{filter:blur(3px)}100%{filter:blur(0)}}
   @keyframes pop{0%{transform:scale(.5);opacity:.2}60%{transform:scale(1.16)}100%{transform:scale(1)}}
-  .hint{margin-top:8px;font-size:12px;color:var(--sub);min-height:16px;}
-  .btn{margin-top:20px;width:100%;padding:13px;border:none;border-radius:11px;font-size:17px;font-weight:600;
-    letter-spacing:3px;color:#1a1a1a;cursor:pointer;background:linear-gradient(180deg,#ffe27a,#f5b301);
-    box-shadow:0 4px 14px rgba(245,179,1,.35),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .08s,filter .2s;}
+  .hint{margin-top:8px;font-size:clamp(11px,1.4vh,13px);color:var(--sub);min-height:16px;}
+  .btn{
+    flex:0 0 auto;margin-top:clamp(14px,2.6vh,22px);width:100%;
+    padding:clamp(11px,1.6vh,15px);border:none;border-radius:11px;
+    font-size:clamp(15px,2.2vh,19px);font-weight:600;letter-spacing:3px;color:#1a1a1a;cursor:pointer;
+    background:linear-gradient(180deg,#ffe27a,#f5b301);
+    box-shadow:0 4px 14px rgba(245,179,1,.35),inset 0 1px 0 rgba(255,255,255,.6);
+    transition:transform .08s,filter .2s;
+  }
   .btn:active{transform:scale(.97);}
   .btn:disabled{filter:grayscale(.5) brightness(.9);cursor:not-allowed;}
-  .foot{margin-top:14px;font-size:10.5px;color:#a1a1a6;text-align:center;letter-spacing:.5px;cursor:pointer;user-select:none;}
-  .spark{position:fixed;z-index:9;pointer-events:none;font-size:22px;animation:spark 1s ease-out forwards;}
+  .foot{margin-top:clamp(10px,1.8vh,16px);font-size:clamp(10px,1.3vh,12px);
+    color:#a1a1a6;text-align:center;letter-spacing:.5px;cursor:pointer;user-select:none;}
+  .spark{position:fixed;z-index:9;pointer-events:none;font-size:clamp(18px,2.6vh,26px);animation:spark 1s ease-out forwards;}
   @keyframes spark{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3)}}
+  /* 大屏投屏：窗口放大，字号随容器同步变大 */
+  @media (min-width:1400px){
+    .window{width:min(70vw,900px);}
+    .body{padding:clamp(24px,4vh,44px) clamp(28px,4vw,56px);}
+    .stage{min-height:clamp(180px,30vh,320px);}
+  }
+  /* 矮屏 / 横屏：压缩留白，保证按钮可见 */
+  @media (max-height:520px){
+    .badge{margin-bottom:8px;}
+    .stage{min-height:90px;}
+    .btn{margin-top:10px;}
+    .foot{margin-top:8px;}
+  }
 </style>
 </head>
 <body>
@@ -77,7 +127,6 @@ const ROLL_MS=3000, AUTO_REFRESH_MS=10000, NO_PROMPT=true;
 
 /* 调参：以 JSON drawProbability 为唯一根权重 */
 const TUNE={decay:0.72,decayFloor:0.18,recover:0.35,overCap:0.55,overWin:60,jitter:0.14,gumbel:0.55};
-
 const safeCall=fn=>{try{if(typeof fn==='function')fn();}catch(e){}};
 
 /* ===== PRNG ===== */
@@ -106,8 +155,9 @@ const EntropyPool=(function(){
   let pool=[],ticks=0,last=0,raw=0;
   function add(v){pool.push((v>>>0)&0xffffffff);if(pool.length>256)pool.shift();raw=(raw*31+(v|0))|0;}
   function sample(){const t=performance.now();add(Math.imul(((t-last)*1000)|0,2654435761));last=t;ticks++;}
-  ['mousemove','mousedown','keydown','touchstart','touchmove','wheel'].forEach(e=>
+  ['mousemove','mousedown','keydown','touchstart','touchmove','wheel','resize'].forEach(e=>
     document.addEventListener(e,()=>{add((Date.now()>>>0)^(Math.random()*0xffffffff|0));sample();},{passive:true}));
+  window.addEventListener('resize',()=>{add(Date.now()>>>0);sample();},{passive:true});
   if(self.DeviceOrientationEvent)window.addEventListener('deviceorientation',e=>{add((e.alpha||0)*1000|0);add((e.beta||0)*1000|0);},{passive:true});
   setInterval(sample,137);
   return{mix(){let h=raw^ticks;for(let i=0;i<pool.length;i++)h=Math.imul(h^pool[i],2654435761);return (h>>>0)/4294967296;},
@@ -139,7 +189,8 @@ const UI={
 function fireSpark(){safeCall(()=>{const e=['🎉','✨','🎊','⭐','🥂'];
   for(let i=0;i<14;i++){const d=document.createElement('div');d.className='spark';d.textContent=e[i%e.length];
     d.style.left='50%';d.style.top='45%';d.style.setProperty('--dx',(Math.random()*360-180)+'px');
-    d.style.setProperty('--dy',(Math.random()*300-200)+'px');document.body.appendChild(d);setTimeout(()=>{safeCall(()=>d.remove());},1000);}});}
+    d.style.setProperty('--dy',(Math.random()*300-200)+'px');document.body.appendChild(d);
+    setTimeout(()=>{safeCall(()=>d.remove());},1000);}});}
 
 /* ===== 音效：全链路静默，绝不抛异常 ===== */
 const Sound=(function(){
@@ -164,40 +215,77 @@ const Sound=(function(){
   return{hit,tick,unlock,get ready(){return ok;}};
 })();
 
-/* ===== 名单拉取 ===== */
-let busy=false;
-async function fetchList(silent){
-  if(busy)return false;busy=true;
-  if(!silent)UI.loading();
-  const tries=[API,...PROXIES.map(p=>p(API))];
-  for(let i=0;i<tries.length;i++){
-    try{
-      const r=await fetch(tries[i],{headers:{'Accept':'application/json'},cache:'no-store'});
-      if(!r.ok)throw 0;
-      const d=await r.json();
-      const arr=Array.isArray(d)?d:(d.data||d.list||d.items||[]);
-      if(!Array.isArray(arr)||!arr.length)throw 0;
-      const list=arr.map(o=>({name:String(o.name??o.username??o.title??'').trim(),
-        root:Math.max(0,parseFloat(o.drawProbability??o.weight??1))||0})).filter(o=>o.name&&o.root>0);
-      if(!list.length)throw 0;
-      applyList(list);UI.ready();busy=false;return true;
-    }catch(e){}
-  }
-  if(!silent)UI.fail();busy=false;return false;
+/* ===== 名单 / 权重拉取 ===== */
+function stamped(u,ts){return u+(u.indexOf('?')>=0?'&':'?')+'_t='+ts+'&_r='+Math.floor(CryptoRNG.next()*1e9);}
+function toList(d){
+  const arr=Array.isArray(d)?d:(d.data||d.list||d.items||[]);
+  if(!Array.isArray(arr)||!arr.length)return null;
+  const list=arr.map(o=>({name:String(o.name??o.username??o.title??'').trim(),
+    root:Math.max(0,parseFloat(o.drawProbability??o.weight??1))||0})).filter(o=>o.name&&o.root>0);
+  return list.length?list:null;
+}
+async function grab(u){
+  const r=await fetch(u,{headers:{'Accept':'application/json'},cache:'no-store'});
+  if(!r.ok)throw 0;
+  const d=await r.json();
+  const list=toList(d);
+  if(!list)throw 0;
+  return list;
 }
 function applyList(list){
   const old=new Set(pool.map(p=>p.name)),now=new Set(list.map(p=>p.name));
   const same=old.size===now.size&&[...old].every(n=>now.has(n));
   pool=list.map(p=>({name:p.name,root:p.root}));
-  pool.forEach(p=>{ if(seen[p.name]===undefined)seen[p.name]=0;
+  pool.forEach(p=>{if(seen[p.name]===undefined)seen[p.name]=0;
     if(hitCount[p.name]===undefined)hitCount[p.name]=0;
-    if(hits[p.name]===undefined)hits[p.name]=0; });
+    if(hits[p.name]===undefined)hits[p.name]=0;});
   if(!same)queue=[];
+  for(const k in hitCount)if(!now.has(k))delete hitCount[k];
+  for(const k in seen)if(!now.has(k))delete seen[k];
+  for(const k in hits)if(!now.has(k))delete hits[k];
 }
 
-/* ===== 以 JSON 根权重为核心的动态权重 =====
-   dyn = root × 命中衰减 × 未命中回升 × 超配抑制 × 抖动 × 熵
-   所有调制均值≈1，长期期望收敛回 root                    */
+let busy=false;
+async function fetchList(silent){
+  if(busy)return false;busy=true;
+  if(!silent)UI.loading();
+  const tries=[API,...PROXIES.map(p=>p(API))];
+  for(const u of tries){
+    try{applyList(await grab(u));UI.ready();busy=false;return true;}catch(e){}
+  }
+  if(!silent)UI.fail();busy=false;return false;
+}
+
+/* ===== 点击开始：以时间戳形式获取最新权重（并行进行，不打断三秒） =====
+   ts 既是请求时间戳，也是本次抽取的权重快照版本；
+   滚动期间冻结该快照，定格必定基于「点击时刻的最新 JSON 权重」。 */
+let latestTask=null,weightStamp=0,drawStamp=0,weightSnapshot=null;
+function pullLatest(ts){
+  const target=stamped(API,ts);
+  const tries=[target,...PROXIES.map(p=>p(target))];
+  const task=(async()=>{
+    for(const u of tries){
+      try{
+        const list=await grab(u);
+        if(ts===drawStamp){ applyList(list); weightSnapshot=list; weightStamp=ts; }
+        return list;
+      }catch(e){}
+    }
+    return null;
+  })().catch(()=>null);
+  latestTask=task;
+  task.then(()=>{ if(latestTask===task)latestTask=null; });
+  return task;
+}
+function waitLatest(){
+  const t=latestTask;
+  if(!t)return Promise.resolve();
+  /* 权重拉取在 3 秒滚动窗口内已完成并生效；此处仅留极短兜底，不让定格漂移 */
+  return Promise.race([t,new Promise(r=>setTimeout(r,250))]);
+}
+
+/* ===== 以 JSON 根权重为核心的动态权重 ===== */
+function rootSum(){let s=0;for(const p of pool)s+=(p.root||0);return s||1;}
 function dynWeight(p){
   const total=Math.max(1,drawCount);
   const n=hitCount[p.name]||0;
@@ -211,14 +299,11 @@ function dynWeight(p){
   const ent=1+0.06*(EntropyPool.mix()-0.5);
   return Math.max(1e-9,(p.root||0)*decay*recover*over*jitter*ent);
 }
-function rootSum(){let s=0;for(const p of pool)s+=(p.root||0);return s||1;}
-
 function pickOne(){
   drawCount++;
   let best=null,bestScore=-Infinity;
   for(const p of pool){
-    const w=dynWeight(p);
-    const score=Math.log(w)+TUNE.gumbel*CryptoRNG.gumbel();
+    const score=Math.log(dynWeight(p))+TUNE.gumbel*CryptoRNG.gumbel();
     if(score>bestScore){bestScore=score;best=p;}
   }
   if(!best)best=pool[CryptoRNG.range(pool.length)];
@@ -243,19 +328,27 @@ function rollName(){
 
 /* ===== 定格：任何异常都不会卡住 ===== */
 function finishDraw(fallbackName){
+  if(!rolling)return;          /* 幂等：已定格则忽略重复触发 */
   let winner=null;
   try{
     clearRoll();
+    /* 必用「点击时刻时间戳」对应的权重快照，杜绝滚动期间被别的刷新覆盖 */
+    if(weightSnapshot&&weightStamp===drawStamp){
+      const ns=new Set(weightSnapshot.map(p=>p.name));
+      const same=pool.length===weightSnapshot.length&&pool.every(p=>ns.has(p.name));
+      if(!same)applyList(weightSnapshot);
+    }
     try{winner=pickOne();}catch(e){winner=null;}
     if(!winner){
       const f=String(fallbackName||'').trim();
       winner=(f&&pool.find(p=>p.name===f))||pool[0]||{name:f||'点错了，再来一次'};
     }
+    const txt=winner.name||'点错了，再来一次';
     nameEl.classList.remove('roll');
-    nameEl.textContent=winner.name||'点错了，再来一次';
-    nameEl.classList.remove('hit');
-    void nameEl.offsetWidth;
-    nameEl.classList.add('hit');
+    const L=txt.length;
+    nameEl.style.setProperty('--name-scale',L>5?Math.max(.6,5/L).toFixed(2):1);
+    nameEl.textContent=txt;
+    nameEl.classList.remove('hit');void nameEl.offsetWidth;nameEl.classList.add('hit');
   }catch(e){
     safeCall(()=>{nameEl.classList.remove('roll');nameEl.textContent='点错了，再来一次';});
   }finally{
@@ -268,13 +361,22 @@ function finishDraw(fallbackName){
 function startDraw(){
   if(rolling)return;
   if(!pool.length){UI.loading();return;}
+  const ts=Date.now();                       // 时间戳 = 本次权重版本
+  drawStamp=ts;weightStamp=ts;
+  weightSnapshot=pool.map(p=>({name:p.name,root:p.root})); // 先冻结当前快照
   rolling=true;btn.disabled=true;btn.textContent='抽取中…';UI.draw();
   nameEl.classList.remove('hit');
-  safeCall(()=>CryptoRNG.seed(EntropyPool.mix()+Date.now()/1e6));
+  safeCall(()=>{nameEl.style.setProperty('--name-scale',1);});
+  safeCall(()=>CryptoRNG.seed(EntropyPool.mix()+ts/1e6));  // 时间戳入种子
+  pullLatest(ts);                            // 以时间戳形式拉最新权重
   rollName();
   const snap=pool.length?pool[CryptoRNG.range(pool.length)].name:'';
   clearDraw();
-  drawTimer=setTimeout(()=>{drawTimer=null;finishDraw(snap);},ROLL_MS);
+  drawTimer=setTimeout(async()=>{
+    drawTimer=null;
+    await waitLatest();                      // 定格前用上最新权重（仅 250ms 兜底，不破坏三秒）
+    finishDraw(snap);
+  },ROLL_MS);
 }
 
 /* 看门狗：滚动停滞超 4.5s 强制定格解锁 */
@@ -301,7 +403,7 @@ btn.addEventListener('click',async()=>{
   startDraw();
 });
 
-/* 空格/回车也可触发 */
+/* 空格 / 回车触发 */
 document.addEventListener('keydown',e=>{
   if(e.code==='Space'||e.code==='Enter'){e.preventDefault();safeCall(()=>btn.click());}
 });
